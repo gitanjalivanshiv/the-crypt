@@ -10,6 +10,9 @@ with no warning. These tests fail loudly instead.
 import asyncio
 import importlib
 import json
+import socket
+
+import pytest
 
 from skeleton.personas.generator import render_feedback
 from skeleton.personas.llm import LLMRequest, Message
@@ -76,3 +79,24 @@ def test_claims_carry_no_digits() -> None:
     unbacked_number, which would bury the reason code the demo exists to show."""
     for claim in (banishment.FABRICATED, banishment.GROUNDED):
         assert not any(ch.isdigit() for ch in str(claim["text"]))
+
+
+def test_port_precheck_rejects_a_port_being_listened_on() -> None:
+    """uvicorn binds last, so without this a stale server costs the full 20s clone and
+    then fails -- after the ready banner has printed, making the banner a lie."""
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as held:
+        held.bind(("127.0.0.1", 0))
+        held.listen(1)
+        port = held.getsockname()[1]
+        with pytest.raises(SystemExit) as exc:
+            banishment._require_free_port("127.0.0.1", port)
+    message = str(exc.value)
+    assert str(port) in message
+    assert "lsof" in message, "the error must carry the command that fixes it"
+
+
+def test_port_precheck_allows_a_free_port() -> None:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+        probe.bind(("127.0.0.1", 0))
+        port = probe.getsockname()[1]
+    banishment._require_free_port("127.0.0.1", port)

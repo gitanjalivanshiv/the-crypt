@@ -21,6 +21,7 @@ judge notices discredits every other claim in the video.
 
 import argparse
 import json
+import socket
 from pathlib import Path
 
 import uvicorn
@@ -83,6 +84,25 @@ class ScriptedGhost:
         return _reply(FABRICATED)
 
 
+def _require_free_port(host: str, port: int) -> None:
+    """Fail now, not after the clone.
+
+    uvicorn binds last, so a stale server on this port costs the full 20s ingest and then
+    fails -- after the ready banner has already printed, which makes the banner a lie.
+    Checked up front instead. SO_REUSEADDR matches what uvicorn sets, so this accepts a
+    port in TIME_WAIT and rejects one that is actively being listened on.
+    """
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+        probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            probe.bind((host, port))
+        except OSError:
+            raise SystemExit(
+                f"port {port} is already in use -- something is still serving there.\n"
+                f"  lsof -ti tcp:{port} -sTCP:LISTEN | xargs kill"
+            ) from None
+
+
 def _patient() -> dict[str, str]:
     primary = json.loads(PATIENT_JSON.read_text(encoding="utf-8"))["primary"]
     return {"url": primary["clone_url"], "sha": primary["commit"]}
@@ -99,6 +119,7 @@ def _parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = _parse_args()
+    _require_free_port(args.host, args.port)
     args.store.mkdir(parents=True, exist_ok=True)
     app = create_medium_app(
         store=args.store, llm=ScriptedGhost(), cfg=ApiConfig(allow_retained=True)
