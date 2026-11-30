@@ -40,16 +40,50 @@ PERSONA = "ghost"
 # the flow's regeneration, not a first attempt, so the scripted ghost answers truthfully.
 RETRY_MARKERS = ("These claims were rejected:", "Your previous answer could not be used")
 
-# No digits in either claim text: a figure must be backed by Finding.metrics or the verifier
+# No digits in any claim text: a figure must be backed by Finding.metrics or the verifier
 # banishes it as unbacked_number, which would bury the reason code this demo is about.
-FABRICATED = {
-    "text": "The rot began in the midnight module, where the old layout was decided.",
-    "citations": [{"file": "setuptools/midnight.py", "line_start": 1, "line_end": 4}],
-}
-GROUNDED = {
-    "text": "Discovery is where the layout is decided.",
-    "citations": [{"file": "setuptools/discovery.py", "line_start": 1, "line_end": 20}],
-}
+#
+# Several pairs, rotated one per turn. With a single pair every turn returned the same
+# sentence word for word, which reads as canned on camera and undermines the one thing the
+# demo is trying to show. Each `bad` file does not exist in the patient; each `good` file
+# does, and resolves at the lines given.
+PAIRS: tuple[tuple[dict[str, object], dict[str, object]], ...] = (
+    (
+        {
+            "text": "The rot began in the midnight module, where the old layout was decided.",
+            "citations": [{"file": "setuptools/midnight.py", "line_start": 1, "line_end": 4}],
+        },
+        {
+            "text": "Discovery is where the layout is decided.",
+            "citations": [{"file": "setuptools/discovery.py", "line_start": 1, "line_end": 20}],
+        },
+    ),
+    (
+        {
+            "text": "The ossuary module still holds the bones of the old build.",
+            "citations": [{"file": "setuptools/ossuary.py", "line_start": 1, "line_end": 9}],
+        },
+        {
+            "text": "The build is entered through the build_meta module.",
+            "citations": [{"file": "setuptools/build_meta.py", "line_start": 1, "line_end": 27}],
+        },
+    ),
+    (
+        {
+            "text": "A revenant module rewrites the configuration after dark.",
+            "citations": [{"file": "setuptools/revenant.py", "line_start": 1, "line_end": 6}],
+        },
+        {
+            "text": "Configuration values are expanded in the config package.",
+            "citations": [
+                {"file": "setuptools/config/expand.py", "line_start": 1, "line_end": 19}
+            ],
+        },
+    ),
+)
+
+# Kept for the tests and for anyone reading the first example in isolation.
+FABRICATED, GROUNDED = PAIRS[0]
 
 
 def say(message: str = "") -> None:
@@ -72,16 +106,22 @@ class ScriptedGhost:
     def __init__(self) -> None:
         self.fabricated = 0
         self.grounded = 0
+        self._turn = 0
+        self._current = 0
 
     async def complete(self, request: LLMRequest) -> LLMResponse:
         retry = any(
             m.role == "user" and m.content.startswith(RETRY_MARKERS) for m in request.messages
         )
         if retry:
+            # The retry must answer the question the fabrication was about, so it uses the
+            # pair the first attempt chose rather than advancing.
             self.grounded += 1
-            return _reply(GROUNDED)
+            return _reply(PAIRS[self._current][1])
+        self._current = self._turn % len(PAIRS)
+        self._turn += 1
         self.fabricated += 1
-        return _reply(FABRICATED)
+        return _reply(PAIRS[self._current][0])
 
 
 def _require_free_port(host: str, port: int) -> None:

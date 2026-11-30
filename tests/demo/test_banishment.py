@@ -68,10 +68,38 @@ def test_every_turn_banishes_then_grounds() -> None:
     """FakeLLMClient replays a fixed list and raises once exhausted, so it dies after one
     turn in a UI session. This client is keyed on the request, so it does not."""
     ghost = banishment.ScriptedGhost()
-    for _ in range(3):
-        assert _complete(ghost, _request("Q")) == banishment.FABRICATED
-        assert _complete(ghost, _request("Q", render_feedback([BANISHED]))) == banishment.GROUNDED
-    assert (ghost.fabricated, ghost.grounded) == (3, 3)
+    for bad, good in banishment.PAIRS:
+        assert _complete(ghost, _request("Q")) == bad
+        assert _complete(ghost, _request("Q", render_feedback([BANISHED]))) == good
+    n = len(banishment.PAIRS)
+    assert (ghost.fabricated, ghost.grounded) == (n, n)
+
+
+def test_consecutive_turns_do_not_repeat_themselves() -> None:
+    """One pair meant every turn returned the same sentence word for word, which reads as
+    canned on camera and undermines the only thing the demo exists to show."""
+    ghost = banishment.ScriptedGhost()
+    seen = [_complete(ghost, _request("Q"))["text"] for _ in range(len(banishment.PAIRS))]
+    assert len(set(seen)) == len(seen)
+
+
+def test_the_retry_answers_the_question_the_fabrication_was_about() -> None:
+    """The grounded reply must come from the pair the first attempt chose, not the next
+    one, or the recovery answers a different question than the one that was banished."""
+    ghost = banishment.ScriptedGhost()
+    _complete(ghost, _request("Q"))  # turn 1 takes pair 0
+    _complete(ghost, _request("Q", render_feedback([BANISHED])))
+    assert _complete(ghost, _request("Q")) == banishment.PAIRS[1][0]
+    assert (
+        _complete(ghost, _request("Q", render_feedback([BANISHED]))) == banishment.PAIRS[1][1]
+    )
+
+
+def test_every_pair_fabricates_a_file_and_grounds_in_a_different_one() -> None:
+    for bad, good in banishment.PAIRS:
+        bad_file = bad["citations"][0]["file"]  # type: ignore[index]
+        good_file = good["citations"][0]["file"]  # type: ignore[index]
+        assert bad_file != good_file
 
 
 def test_claims_carry_no_digits() -> None:
