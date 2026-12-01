@@ -4,9 +4,10 @@ Hard constraints from the Official Rules: **under 3:00**, shows the project work
 device it was built for, uploaded to **YouTube and set to public**, no copyrighted music, in
 English. Submission closes **2026-12-04 14:00 PT**.
 
-Budget: **2:48 of content**, leaving 12s of margin. The script below is **319 words** of
-narration, pacing at 114 words per minute overall, with every shot between 90 and 135 —
-unhurried enough to sound deliberate rather than breathless, which matters for this tone. Do not improvise past it; every second spent explaining is a second not
+Budget: **2:32 of content**, leaving 28s under the three-minute rule. The script is **275
+words**, pacing at 103 words per minute overall with every shot between 90 and 120. The
+earlier cut ran to 2:48 and carried real dead air in the Debt Collector shots; a denser 2:32
+is the better video, and judges are not required to watch past three minutes anyway. Do not improvise past it; every second spent explaining is a second not
 spent showing. Each shot's own pacing is checked, so if you cut words, cut time with them.
 
 ---
@@ -67,94 +68,73 @@ it is the truth.
 
 ## What the camera sees
 
-**You are not filming the servers.** The four terminals in
-[DEMO-RUNBOOK.md](DEMO-RUNBOOK.md) are backstage: start them, minimise them, forget them.
-Nothing in this video shows a running server.
+**Two browser tabs. That is the whole video.** No markdown, no terminal, no file explorer.
 
-You record **two windows**:
+The earlier cut gave 64 of 168 seconds to `.md` files and a `git log`. That served
+Technological Implementation — which judges score from the repo and the Kiro write-up, not
+from the video — and starved Presentation, which is its own 20%. Kiro now gets one shot of
+about fifteen seconds, showing a spec beside the thing it built, and the rest is product.
 
 | | Shots | Time | What |
 |---|---|---|---|
-| **Browser** | 1, 2, 3, 4, 5, and the last beat of 8 | ~1:36 | Both apps. Two tabs: the Medium on :5173, the Debt Collector on the port vite printed. |
-| **Editor** | 6, 7, 8 | ~1:12 | `.kiro/specs/`, a tasks.md with its boxes ticked, `docs/KIRO-USAGE.md`, and the two app folders side by side. |
-
-Plus **one** terminal, on purpose, for about five seconds inside shot 6. That is Kiro
-evidence, not a server — use a clean terminal, not one of the four running a server. This
-is the shot:
-
-```bash
-git log --oneline | grep -E "^[0-9a-f]+ Task" | head -40
-```
-
-A wall of `Task md-6.5: Interview screen`, `Task dc-12: Boss fights`. There are **104** of
-them, which is the number the narration says; a judge can run the same command. Do not say
-"one commit per task" — 125 spec tasks produced 104 task commits, because some commits
-close more than one.
-
-So: a little over half the video is the apps in a browser, most of the rest is your editor,
-and the servers never appear.
+| **Medium tab** | 1, 2, 3, 4, 7 | ~1:30 | The séance |
+| **Collector tab** | 5, 6 | ~0:50 | The ledger |
+| **Editor** | 7 only, as a split | ~0:15 | One spec, beside the app it produced |
 
 ## Shot list
 
-Tone: a séance held over a dying codebase, run by someone who does not trust the dead. Dry,
-not camp. The jokes land because the engineering underneath is serious — never the other
-way round. Say "banished" like it is a technical term, because it is.
+Tone: a séance held over a dying codebase, by someone who does not trust the dead. Dry, not
+camp. The engineering carries the jokes, never the reverse.
 
 | # | Time | On screen | Narration |
 |---|---|---|---|
-| 1 | 0:00–0:14 | **Browser.** Type the question, let the answer land | Ask a machine about a codebase no living developer understands, and it will lie to you beautifully. It will name files that were never written. Watch what happens to one here. |
-| 2 | 0:14–0:42 | **Browser.** The banishment, held still. Zoom the reason line. | The Crypt holds a séance over a real repository. Every claim the ghost makes drags a citation behind it — file, lines, quote — checked against the corpse before you ever see it. I have just fed it a file that does not exist. The verifier catches the lie in mid-air and strikes it down. We call that a banishment. Then it tries again, grounded. |
-| 3 | 0:42–1:08 | **Browser.** Ask again; citations resolve; the tree sweeps | Meet the Medium, the ghost of a legacy system, possessing one file at a time as it cites. It cannot invent a number. Commit counts, decay, severity — all computed in cold code and handed to the dead, who may quote them but never conjure them. |
-| 4 | 1:08–1:16 | **Browser.** The resurrection plan panel | Keep asking and it writes you a resurrection plan. Every step cited. |
-| 5 | 1:16–1:44 | **Browser**, other tab. The ledger, scrolling. Stop on a boss fight. | Second app, same skeleton. The Debt Collector reads your technical debt as a ledger, with interest. Three hundred debts ranked out of four hundred and ninety-five findings in real setuptools. The worst are boss fights. It needs no key and no model: the arithmetic of decay is entirely ours. |
-| 6 | 1:44–2:18 | **Editor**: `.kiro/specs/`, a ticked tasks.md. Then **one terminal** for `git log --oneline` | All of it raised with Kiro, spec first. Seven specs — requirements, design, tasks — and a hundred and four commits that each name the task they close, so the git history is the grimoire. Hooks run the tests and guard the dot-kiro folder. Steering keeps the grounding rule in every request. Signals served over MCP. |
-| 7 | 2:18–2:34 | **Editor**: `docs/KIRO-USAGE.md`, the measured section | I measured the haunting. Forty-six claims, eighty-seven per cent verified. One metric failed outright: the ghost never lied often enough to get banished. I left the failure in the report rather than teach it to lie. |
-| 8 | 2:34–2:48 | **Editor**: the two app folders. Then back to **Browser** for the strike-through | Two apps. One skeleton. A test suite that screams if either reaches into the bones. A third haunting needs a config, a theme and a thin UI — and nothing underneath moves. |
+| 1 | 0:00–0:16 | **Medium**, empty state. Hover the three suggested questions, click one, submit. | Every team has one: the system nobody understands any more, that nobody dares touch. Ask a language model about it and it answers beautifully, and invents files that were never written. |
+| 2 | 0:16–0:46 | **Medium.** The answer lands. Hold. Zoom the banishment card. | The Crypt holds a séance over your repository. Every claim the ghost makes drags a citation behind it — file, lines, quote — checked against the code before it reaches your screen. I have just fed it a file that does not exist. It is struck down, with the reason, and the retry is grounded. We call that a banishment. |
+| 3 | 0:46–1:08 | **Medium.** Ask a second question. Let the tree possess the cited file. | It cannot invent a number either. Commit counts, decay, severity — computed in cold code and handed to the dead, who may quote them but never conjure them. Watch it possess each file as it cites it. |
+| 4 | 1:08–1:18 | **Medium.** Click Resurrect; the plan appears. | Interview it long enough and it writes you a plan to bring the system back. Every step cited. |
+| 5 | 1:18–1:36 | **Collector.** The escalation banner, then scroll to a boss card. | Second app, same skeleton. The Debt Collector reads your technical debt as a ledger, with interest. Three hundred debts ranked out of four hundred and ninety-five found. The worst of them fight back. |
+| 6 | 1:36–1:50 | **Collector.** Click Settle on the top debt. Let the bar drain and the stamp land. | Settle one and the interest stops. And it needs no key and no model: the arithmetic of decay is entirely ours. |
+| 7 | 1:50–2:12 | **Split**: a spec file left, the running app right. Then both tabs side by side. | All of it raised with Kiro, spec first. Seven specs — requirements, design, tasks — and a hundred and four commits that each name the task they close. Two apps, one skeleton, and a test suite that screams if either reaches into the bones. |
+| 8 | 2:12–2:32 | **Medium.** Back to the banishment, held. | I measured the haunting. Forty-six claims, eighty-seven per cent verified. One metric failed outright: the ghost never lied often enough to get banished. I left the failure in the report rather than teach it to lie. |
 
 ## The script, to read aloud
 
-Record this as one pass if you can; the pauses between shots are where you breathe.
-
-> Ask a machine about a codebase no living developer understands, and it will lie to you
-> beautifully. It will name files that were never written. Watch what happens to one here.
+> Every team has one: the system nobody understands any more, that nobody dares touch. Ask a
+> language model about it and it answers beautifully, and invents files that were never
+> written.
 >
-> The Crypt holds a séance over a real repository. Every claim the ghost makes drags a
-> citation behind it — file, lines, quote — checked against the corpse before you ever see
-> it. **I have just fed it a file that does not exist.** The verifier catches the lie in
-> mid-air and strikes it down. We call that a banishment. Then it tries again, grounded.
+> The Crypt holds a séance over your repository. Every claim the ghost makes drags a citation
+> behind it — file, lines, quote — checked against the code before it reaches your screen.
+> **I have just fed it a file that does not exist.** It is struck down, with the reason, and
+> the retry is grounded. We call that a banishment.
 >
-> Meet the Medium, the ghost of a legacy system, possessing one file at a time as it cites.
-> It cannot invent a number. Commit counts, decay, severity — all computed in cold code and
-> handed to the dead, who may quote them but never conjure them.
+> It cannot invent a number either. Commit counts, decay, severity — computed in cold code and
+> handed to the dead, who may quote them but never conjure them. Watch it possess each file as
+> it cites it.
 >
-> Keep asking and it writes you a resurrection plan. Every step cited.
+> Interview it long enough and it writes you a plan to bring the system back. Every step cited.
 >
 > Second app, same skeleton. The Debt Collector reads your technical debt as a ledger, with
-> interest. Three hundred debts ranked out of four hundred and ninety-five findings in real
-> setuptools. The worst are boss fights. It needs no key and no model: the arithmetic of
-> decay is entirely ours.
+> interest. Three hundred debts ranked out of four hundred and ninety-five found. The worst of
+> them fight back.
 >
-> All of it raised with Kiro, spec first. Seven specs — requirements, design, tasks — and
-> a hundred and four commits that each name the task they close, so the git history is the
-> grimoire. Hooks run the tests and guard the dot-kiro folder. Steering keeps the grounding
-> rule in every request. Signals served over MCP.
+> Settle one and the interest stops. And it needs no key and no model: the arithmetic of decay
+> is entirely ours.
 >
-> I measured the haunting. Forty-six claims, eighty-seven per cent verified. One metric
-> failed outright: the ghost never lied often enough to get banished. I left the failure in
-> the report rather than teach it to lie.
+> All of it raised with Kiro, spec first. Seven specs — requirements, design, tasks — and a
+> hundred and four commits that each name the task they close. Two apps, one skeleton, and a
+> test suite that screams if either reaches into the bones.
 >
-> Two apps. One skeleton. A test suite that screams if either reaches into the bones. A
-> third haunting needs a config, a theme and a thin UI — and nothing underneath moves.
+> I measured the haunting. Forty-six claims, eighty-seven per cent verified. One metric failed
+> outright: the ghost never lied often enough to get banished. I left the failure in the report
+> rather than teach it to lie.
 
-**The bolded line is not decoration.** It is the disclosure, and it has to be audible. Also
-put `scripted reply · live verifier` on screen during shot 2. Saying it plainly costs you
-nothing and buys the rest of the video its credibility; a judge who works out that the
-reply was scripted *after* you implied otherwise discounts everything else.
+**The bolded line is the disclosure and must be audible.** Put `scripted reply · live verifier`
+on screen during shot 2 as well.
 
-Two lines carry the whole video, so land them: *"checked against the corpse before you ever
-see it"* and *"I left the failure in the report rather than teach it to lie."* The second is
-the one that distinguishes this from every other hackathon submission — it is an admission,
-and nobody else will make one.
+Shot 6 is the one people will remember after the banishment: the bar drains, the card stamps
+`SETTLED`, and **Outstanding drops from 450.4 to 428.1 on screen**. Do not cut away before the
+number changes — that single moment is what makes it read as a game rather than a report.
 
 ## Bringing it up
 
