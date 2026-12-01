@@ -151,6 +151,19 @@ describe("App", () => {
     expect(screen.getByRole("list", { name: "Ledger" })).toBeInTheDocument();
   });
 
+  it("places the served notice above the ledger, not below three hundred rows", async () => {
+    // It used to render at the end of <main>, after every ledger row, so clicking
+    // "Serve notice" looked like it had done nothing unless you scrolled to the bottom.
+    stub({ notice: () => json(NOTICE) });
+    render(<App snapshotRef="snap-1" />);
+    await userEvent.click(await screen.findByRole("button", { name: "Serve notice" }));
+
+    const log = await screen.findByRole("log");
+    const list = screen.getByRole("list", { name: "Ledger" });
+    const order = log.compareDocumentPosition(list);
+    expect(order & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it("shows a failed notice's error code and keeps the ledger", async () => {
     stub({ notice: () => json({ error: { code: "snapshot_not_found", message: "no such snapshot" } }, 404) });
     render(<App snapshotRef="snap-1" />);

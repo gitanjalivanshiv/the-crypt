@@ -157,6 +157,10 @@ function Screen({ snapshotRef }: { snapshotRef?: string }) {
                 <button type="button" onClick={serve} disabled={state.pending} aria-busy={state.pending}>
                   {state.pending ? "Serving notice…" : "Serve notice"}
                 </button>
+                {/* Directly under the button that produces it. At the end of <main> it
+                    landed below all 300 ledger rows, so serving a notice looked like it
+                    had done nothing unless you scrolled to the bottom of the page. */}
+                {state.notice && <ChatPanel result={state.notice} licence={licence} />}
                 <PlanPanel snapshotRef={ref} />
                 <ol aria-label="Ledger">
                   {ledger.lines.map((line) => (
@@ -175,7 +179,6 @@ function Screen({ snapshotRef }: { snapshotRef?: string }) {
             ) : (
               !loadError && <p>Loading ledger…</p>
             )}
-            {state.notice && <ChatPanel result={state.notice} licence={licence} />}
           </main>
   );
 }
