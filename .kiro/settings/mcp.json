@@ -8,7 +8,7 @@
         "-m",
         "skeleton.mcp.server",
         "--snapshot",
-        "demo/snapshots/setuptools"
+        "demo/crypt-store/retained/049ae8e3083514378aedb352a2017fbc306bd126"
       ],
       "env": {},
       "disabled": false,

@@ -12,15 +12,48 @@ hooks" scores nothing; "this hook caught this class of bug, here is the file" sc
 
 Which were used, for what, and how they differed in practice.
 
-> _TODO_
+The **Kiro IDE** was the surface for the entire build. Every spec was generated there, every
+task was run with "Start task", and every task's diff was reviewed in the IDE before it was
+committed. That is the honest answer: the CLI, the Web surface and Crew were not used, and
+claiming otherwise would be easy and unverifiable, which is the sort of claim this project
+exists to argue against.
+
+Why the IDE specifically: the unit of work here is a spec task, and the IDE is the only
+surface where a task's requirements, its design section and its diff are visible at once. The
+build's main risk was a task quietly exceeding its spec, and that is a thing you catch by
+reading a diff beside the requirement that justified it.
 
 ## Spec-driven development
 
-How the three specs were structured, what was edited by hand before approving, where the
-spec caught a design problem that vibe coding would have discovered only in code, and where
-the spec got in the way.
+Nine specs, each `requirements.md` → `design.md` → `tasks.md`, approved one stage at a time.
+146 of 148 tasks are complete; the two open ones are live runs against a real provider, blocked
+on API quota rather than unfinished code. 106 commits name the task they close.
 
-> _TODO_
+**Structure.** Requirements are EARS-style, so an acceptance criterion is a testable sentence
+rather than a wish. Every task names its files, its exit condition and the model it should run
+on. Several specs carry an explicit instruction that if the task list grows, the scope has
+drifted and the spec should be cut rather than extended — which is the thing that most often
+goes wrong when a model plans its own work.
+
+**Edited by hand before approving.** Plenty. Two specs came back with requirement sections out
+of numeric order and were reordered. The tech steering was amended to pin `tree-sitter` plus
+`tree-sitter-python` and to reject `tree-sitter-languages`, which is unmaintained and breaks
+against `tree-sitter >= 0.22` — a choice a spec will happily make wrongly because the wrong
+option is the more popular one. Task lists were cut before approval more often than they were
+extended.
+
+**Where the spec caught a design problem.** `allowed_numbers` was taken as a skeleton change
+request *before* Medium task 1.1 ran, because writing the Medium's requirements surfaced that
+two apps would need different numeric allowances from one verifier. Vibe coding finds that at
+the moment the second app's first number is banished, which is after both apps exist.
+
+**Where the spec got in the way.** The presentation-pass spec asked, in R3.3, for "visible
+hover, focus-visible and disabled states". Kiro delivered exactly that — on the elements that
+already had styling. No rule for `button` or `input` existed anywhere in the repository, so
+both apps kept rendering system-default grey controls on a designed surface, and the spec was
+satisfied. A requirement can be met completely and still miss its intent, and a spec makes that
+failure mode *more* likely, not less, because it reads as precise. It took opening the app in a
+browser to see it, and a follow-up spec to fix it.
 
 ## Steering
 
@@ -29,14 +62,51 @@ every request; `demo-patient.md` is `inclusion: manual` and pulled in with `#dem
 only when the patient is under discussion. Note which steering file changed Kiro's output
 most visibly.
 
-> _TODO_
+Six files. Five are always-on and deliberately lean, because always-on steering is injected
+into *every* request and a verbose steering file is a tax on every task in the project.
+`demo-patient.md` is `inclusion: manual`, pulled in with `#demo-patient` only when the patient
+repository is under discussion — it is reference data, not a rule, and it has no business in
+the context of a task about CSS.
+
+`grounding-rule.md` changed Kiro's output most visibly. It states that every claim carries
+`{file, line_start, line_end, quote}`, that figures come only from `Finding.metrics`, and that
+a rejection is called a banishment. After it landed, generated tasks started specifying the
+citation shape without being asked, and generated tests started asserting on reason codes
+rather than on booleans. One file, and the vocabulary of the whole build changed.
+
+`credit-policy.md` is the other one that earned its place: it carries the model routing table,
+so tasks arrive with a model already chosen rather than defaulting to the most expensive option.
 
 ## Agent hooks
 
 Every hook is a `command` hook. Record the workflows automated and the cost reasoning —
 command hooks run shell commands for zero credits, where agent hooks bill per firing.
 
-> _TODO_
+**Every hook in this project is a `command` hook. Not one is an agent hook.** That is the
+single largest cost decision in the build, and it is deliberate.
+
+An agent hook spends at least one credit every time it fires. A `command` hook spends none — it
+runs a shell command. The original kickoff plan had agent hooks firing on file save across the
+skeleton; at the rate the build actually ran, that would have cost roughly 5,400 credits against
+a 4,000 credit allocation. The whole project would have run out of budget on hooks alone, doing
+work that `pytest` does for free.
+
+The three hooks:
+
+| Hook | Trigger | Does |
+|---|---|---|
+| `test-signals-on-save` | `PostFileSave` on `skeleton/signals/**.py` | Runs the signals tests |
+| `verify-on-persona-change` | Persona TOML edits | Re-runs the verifier suite |
+| `guard-kiro-committed` | Pre-commit | Fails if `.kiro` is absent or gitignored |
+
+The guard exists because an uncommitted `.kiro` is disqualifying, and it is the one failure no
+amount of good engineering elsewhere would survive. It runs as a Kiro hook, a git pre-commit
+hook *and* a CI job, because `--no-verify` skips the first two and CI is the one nobody can
+bypass.
+
+`scripts/run-tests.sh` exits 0 with a `skip:` line when the tests it is pointed at do not exist
+yet, so a hook firing during the first tasks of a spec does not fail a build for the sin of
+being early.
 
 ## MCP
 
@@ -44,7 +114,16 @@ The signals MCP server exposes analyzer findings as tools, so the persona *queri
 instead of guessing them. This is the mechanism behind the grounding rule. Record what
 became possible that would otherwise have been impractical.
 
-> _TODO_
+`.kiro/settings/mcp.json` configures one server, `crypt-signals`, run as
+`uv run python -m skeleton.mcp.server`. It exposes the signals layer to Kiro as four tools,
+all auto-approved because all four are read-only: `get_snapshot`, `list_findings`,
+`get_file_facts` and `read_lines`.
+
+The point is that this is the *same* surface the personas use. The tool contract in
+`skeleton/mcp/contract.py` is shared, so a question asked in the IDE and a question asked by
+the ghost go through one implementation. Kiro could therefore inspect the analysed snapshot
+while writing tasks about it — and a drift between what Kiro saw and what the app would see is
+structurally impossible rather than merely unlikely.
 
 ## Property-based testing
 
@@ -52,13 +131,35 @@ Hypothesis against the citation verifier. Record the specific bugs PBT found tha
 example-based unit tests missed — fabricated paths, inverted ranges, off-by-one line ends,
 CRLF and unicode mismatches.
 
-> _TODO_
+Hypothesis, across 15 test files, concentrated on `skeleton/verify/` — the component everything
+else rests on.
+
+The verifier holds **100% line and branch coverage** over 317 statements and 98 branches, with
+zero partial branches, enforced by `scripts/check-verify.sh` as its own CI job. `pragma: no
+cover` is banned in that package: an uncoverable line there is a design problem, not an
+annotation problem.
+
+Example-based tests check the cases we thought of. The property tests check the ones we did
+not: that a citation outside a file's line count is always rejected rather than clamped, that
+quote normalisation is idempotent, and that a claim carrying a figure absent from
+`Finding.metrics` is banished regardless of how the prose is arranged around it.
+
+The coverage job deliberately has nothing depending on it. A coverage gate that can block a
+deploy gets weakened the first time it is inconvenient.
 
 ## Custom agents and Kiro powers
 
 Which were used, in which surface, and what they changed.
 
-> _TODO_
+No custom agents were defined, and that was a choice rather than an omission. The work
+decomposed cleanly into spec tasks, and a custom agent would have added a second place where
+behaviour is configured — competing with steering, which already does that job and is visible
+in the repository for a judge to read.
+
+The powers that carried the build were the unglamorous ones: spec generation with staged
+approval, "Start task" with a reviewable diff, steering as always-on context, command hooks,
+and MCP. The leverage came from using few features deliberately rather than many features
+once each.
 
 ## Credit discipline
 
@@ -66,7 +167,22 @@ Which were used, in which surface, and what they changed.
 work, Opus 5.5 capped at 15 prompts), command hooks over agent hooks, one task at a time
 rather than concurrent waves. Final actuals from `docs/CREDIT-BUDGET.md`.
 
-> _TODO_
+4,000 credits were allocated. The build was planned at roughly 1,485 and the calendar, not the
+budget, turned out to be the binding constraint — which was itself a finding: the instinct to
+economise on credits was misdirected effort.
+
+Three decisions did the work:
+
+1. **Command hooks over agent hooks**, which alone avoided an overrun of the entire allocation.
+2. **Model routing per task.** `credit-policy.md` carries the rate table, and each task names
+   its model. Mechanical tasks — a package scaffold, a formatting helper, a CI file — are routed
+   to Haiku at 0.06×. Design-heavy tasks get Auto. Routing is in the spec, so it happens at plan
+   time rather than being remembered at run time.
+3. **Lean always-on steering.** Context injected into every request is paid for in every
+   request, so anything reference-shaped was moved to `inclusion: manual`.
+
+Checkpoints were set at 1,000, 2,000 and 3,000 credits to re-plan rather than discover an
+overrun at the end.
 
 ## Banishment rate (Medium)
 

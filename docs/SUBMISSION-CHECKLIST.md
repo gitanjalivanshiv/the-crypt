@@ -24,7 +24,7 @@ actually opened and looked at.
 
 - [ ] README explains what it is, how to install it, and how to run it.
 - [ ] The repo contains **all** source, assets, and instructions needed to make it function.
-- [ ] `.kiro/specs/` holds the seven specs, each with requirements, design, and tasks.
+- [ ] `.kiro/specs/` holds the nine specs, each with requirements, design, and tasks.
 - [ ] `.kiro/hooks/` holds the hooks, and every one is a `command` hook.
 - [ ] `.kiro/steering/` holds the five always-on files plus `demo-patient.md`.
 - [ ] `.kiro/settings/mcp.json` configures the signals MCP server.

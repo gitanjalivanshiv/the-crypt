@@ -109,7 +109,7 @@ cd debt-collector/ui && pnpm install && pnpm dev  # proxies to :8001
 `/.kiro` is committed at the root and is part of the submission:
 
 - `steering/` — five always-on files plus one loaded on demand
-- `specs/` — seven specs, each with requirements, design, and tasks
+- `specs/` — nine specs, each with requirements, design, and tasks
 - `hooks/` — command hooks for tests and the `.kiro` guard
 - `settings/mcp.json` — the signals MCP server
 
