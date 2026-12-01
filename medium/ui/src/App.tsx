@@ -120,9 +120,19 @@ export function App({ snapshotRef }: AppProps) {
                 </div>
               ))}
               {state.turns.length === 0 && (
-                <div role="group" aria-label="Suggested questions" data-testid="suggestions">
+                <div
+                  role="group"
+                  aria-label="Suggested questions"
+                  data-testid="suggestions"
+                  style={{ display: "flex", flexWrap: "wrap", gap: "var(--crypt-space-2)" }}
+                >
                   {__SUGGESTED_QUESTIONS__.map((q) => (
-                    <button key={q.id} type="button" onClick={() => setQuestion(q.text)}>
+                    <button
+                      key={q.id}
+                      type="button"
+                      style={{ textAlign: "left" }}
+                      onClick={() => setQuestion(q.text)}
+                    >
                       {q.text}
                     </button>
                   ))}
@@ -138,7 +148,10 @@ export function App({ snapshotRef }: AppProps) {
                   onKeyDown={onKeyDown}
                   disabled={state.pending}
                   autoComplete="off"
-                />
+                />{" "}
+                <button type="submit" data-variant="primary" disabled={state.pending || !question.trim()}>
+                  Ask
+                </button>
               </form>
               <p role="status" aria-live="polite">
                 {state.pending ? "The spirit is stirring..." : ""}

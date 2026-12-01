@@ -13,7 +13,7 @@ import {
 import { getLedger, getSnapshot, postNotice } from "./api";
 import type { Ledger, LedgerLine, Level } from "./api";
 import { PlanPanel } from "./PlanPanel";
-import { analyzerLabel, metricLabel } from "./labels";
+import { analyzerLabel } from "./labels";
 import { initialState, meterValue, outstanding, reducer, submitNotice } from "./state";
 import type { CollectorAction, CollectorState } from "./state";
 import { ledger as ledgerTheme } from "./theme/ledger";
@@ -86,10 +86,10 @@ function LedgerRow({
       >
         <div className="share-fill" data-testid="share-fill" style={{ width: `${width}%` }} />
       </div>
-      <ul aria-label={`Metrics for ${range(line)}`}>
+      <ul className="metrics" aria-label={`Metrics for ${range(line)}`}>
         {Object.entries(line.metrics).map(([key, value]) => (
           <li key={key}>
-            {metricLabel(key)}: {figure(value)} {METRIC_UNITS[key] ?? "unspecified"}
+            {figure(value)} {METRIC_UNITS[key] ?? key}
           </li>
         ))}
       </ul>
@@ -208,7 +208,7 @@ function Screen({ snapshotRef }: { snapshotRef?: string }) {
                   {figure(ledger.totals.principal)} {PRINCIPAL_UNIT}.
                 </p>
                 <CoverageNote ledger={ledger} />
-                <button type="button" onClick={serve} disabled={state.pending} aria-busy={state.pending}>
+                <button type="button" data-variant="primary" onClick={serve} disabled={state.pending} aria-busy={state.pending}>
                   {state.pending ? "Serving notice…" : "Serve notice"}
                 </button>
                 {/* Directly under the button that produces it. At the end of <main> it

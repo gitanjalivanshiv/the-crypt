@@ -104,6 +104,17 @@ describe("Interview screen", () => {
     expect((await axe(container)).violations).toEqual([]);
   });
 
+  it("renders no 40-character sha anywhere", async () => {
+    const sha = "049ae8e3f1c2d3e4a5b6c7d8e9f0a1b2c3d4e5f6";
+    mockApi([{ ...answered, snapshot_id: sha }]);
+    const user = userEvent.setup();
+    const { container } = render(<App snapshotRef={sha} />);
+    await user.type(screen.getByLabelText("Ask the spirit"), "Hello?{Enter}");
+    await screen.findByTestId("banishment");
+    expect(container.textContent ?? "").not.toMatch(/[0-9a-f]{40}/);
+    expect(screen.getAllByText(/049ae8e/).length).toBeGreaterThan(0);
+  });
+
   it("submits on Enter exactly once and posts to the ask route", async () => {
     const fn = mockApi([answered]);
     const user = userEvent.setup();

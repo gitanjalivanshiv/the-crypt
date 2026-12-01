@@ -7,8 +7,8 @@ const dir = resolve(import.meta.dirname, "..", "src", "components");
 const sheets = readdirSync(dir).filter((f) => f.endsWith(".css"));
 
 describe("component stylesheets use tokens (R3)", () => {
-  it("finds the four component stylesheets", () => {
-    expect(sheets).toHaveLength(4);
+  it("finds the five component stylesheets", () => {
+    expect(sheets).toHaveLength(5);
   });
   it.each(sheets)("%s has no hard-coded px", (name) => {
     const css = readFileSync(join(dir, name), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");

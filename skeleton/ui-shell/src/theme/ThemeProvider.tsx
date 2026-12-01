@@ -36,6 +36,9 @@ export function themeToCssVars(theme: Theme): Record<string, string> {
   for (const [key, value] of Object.entries(theme.colours)) {
     vars[`--crypt-colour-${key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`] = value;
   }
+  // Derived, not themed: no theme gains a hand-picked colour.
+  vars["--crypt-colour-panel-hover"] =
+    "color-mix(in srgb, var(--crypt-colour-panel), var(--crypt-colour-text) 12%)";
   for (const [key, value] of Object.entries(theme.effects)) {
     vars[`--crypt-effect-${key}`] = String(value);
   }

@@ -105,10 +105,11 @@ describe("App", () => {
     const first = rows[0]!;
     expect(first).toHaveAttribute("data-boss", "true");
     expect(rows[1]).not.toHaveAttribute("data-boss");
-    for (const text of ["#1", "src/big.py:10-59", "Changed constantly", "Severity: severe", "Principal 50 lines", "Interest 32 lines per year", "Commits: 120 commits"]) {
+    for (const text of ["#1", "src/big.py:10-59", "Changed constantly", "Severity: severe", "Principal 50 lines", "Interest 32 lines per year", "120 commits"]) {
       expect(first).toHaveTextContent(text);
     }
-    expect(rows[1]).toHaveTextContent("Days since modified: 847 days");
+    expect(first).not.toHaveTextContent("Commits: 120 commits");
+    expect(rows[1]).toHaveTextContent("847 days");
     expect(rows[1]).toHaveTextContent("Interest 2.5 lines per year");
     expect(screen.getByTestId("escalation")).toHaveTextContent("reminder");
     expect(screen.queryByTestId("coverage-note")).toBeNull();
@@ -125,6 +126,7 @@ describe("App", () => {
     const { container } = render(<App snapshotRef="snap-1" />);
     await screen.findByRole("list", { name: "Ledger" });
     expect(container.textContent ?? "").not.toMatch(/\d+\.\d{2,}/);
+    expect(container.textContent ?? "").not.toMatch(/[0-9a-f]{40}/);
     expect(screen.getByText("049ae8e")).toHaveAttribute("title", "049ae8e3f1c2d3e4");
   });
 
@@ -153,7 +155,7 @@ describe("App", () => {
     expect(ban).toHaveTextContent("number not in the ledger");
     expect(within(log).queryByTestId("decline-line")).toBeNull();
     expect(log).toHaveTextContent("Licence: MIT");
-    expect(log).toHaveTextContent("Snapshot ID: snap-1");
+    expect(log).toHaveTextContent("Snapshot snap-1");
   });
 
   it("renders a declined notice's decline line through ChatPanel", async () => {

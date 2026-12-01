@@ -60,7 +60,7 @@ describe("ChatPanel", () => {
 
   it("shows the Snapshot ID and the licence when passed", () => {
     const { rerender } = render(<ChatPanel result={base} />);
-    expect(screen.getByText(/Snapshot ID: snap-123/)).toBeTruthy();
+    expect(screen.getByText(/Snapshot snap-12/)).toBeTruthy();
     expect(screen.queryByText(/Licence/)).toBeNull();
     rerender(<ChatPanel result={base} licence="MIT" />);
     expect(screen.getByText(/Licence: MIT/)).toBeTruthy();

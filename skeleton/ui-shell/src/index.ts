@@ -1,3 +1,4 @@
+import "./components/controls.css";
 export { CrtFrame } from "./components/CrtFrame";
 export type { CrtFrameProps } from "./components/CrtFrame";
 export { FileTree } from "./components/FileTree";

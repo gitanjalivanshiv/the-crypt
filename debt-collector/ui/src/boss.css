@@ -71,6 +71,20 @@
   overflow: hidden;
 }
 
+.metrics {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--crypt-space-2);
+  margin: var(--crypt-space-2) 0;
+  padding: 0;
+}
+
+.metrics li + li::before {
+  content: "\00B7";
+  margin-inline-end: var(--crypt-space-2);
+}
+
 .share-fill {
   height: 100%;
   background: var(--crypt-colour-accent);

@@ -1,0 +1,44 @@
+/*
+ * Form controls, styled by element and theme token. No app or theme id appears here.
+ * :where() keeps specificity at zero so component module classes (FileTree rows, etc.)
+ * still win over these defaults.
+ */
+:where(button, input[type="text"]) {
+  font: inherit;
+  padding: var(--crypt-space-2) var(--crypt-space-4);
+  border: var(--crypt-border);
+  border-radius: var(--crypt-radius);
+  background: var(--crypt-colour-panel);
+  color: var(--crypt-colour-text);
+}
+:where(button) {
+  cursor: pointer;
+}
+:where(button:hover:not(:disabled)) {
+  background: var(--crypt-colour-panel-hover);
+}
+:where(button, input[type="text"]):focus-visible {
+  outline: var(--crypt-outline-width) solid var(--crypt-colour-accent);
+  outline-offset: var(--crypt-outline-width);
+}
+:where(button:active:not(:disabled)) {
+  transform: translateY(var(--crypt-hairline));
+}
+/* Opacity and a strikethrough: disabled must not depend on colour alone. */
+:where(button:disabled, input[type="text"]:disabled) {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+:where(button:disabled) {
+  text-decoration: line-through;
+}
+/* Fill and weight, not hue alone. */
+:where(button[data-variant="primary"]) {
+  background: var(--crypt-colour-accent);
+  color: var(--crypt-colour-bg);
+  font-weight: 700;
+}
+:where(button[data-variant="primary"]:hover:not(:disabled)) {
+  background: var(--crypt-colour-accent);
+  text-decoration: underline;
+}

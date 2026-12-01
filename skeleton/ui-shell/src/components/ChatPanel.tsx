@@ -1,4 +1,5 @@
 import type { AnswerResult, Citation } from "../types";
+import { shortSha } from "../format";
 import styles from "./ChatPanel.module.css";
 
 export interface ChatPanelProps {
@@ -54,7 +55,7 @@ export function ChatPanel({ result, licence, question }: ChatPanelProps) {
         </p>
       )}
       <footer className={styles.meta}>
-        <span>Snapshot ID: {result.snapshot_id}</span>
+        <span title={result.snapshot_id}>Snapshot {shortSha(result.snapshot_id)}</span>
         {licence ? <span> Licence: {licence}</span> : null}
       </footer>
     </section>
