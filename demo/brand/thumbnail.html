@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<style>
+  :root{
+    --bg:#0d0905; --panel:#1a120a; --text:#ffb000; --muted:#c98a2b;
+    --accent:#ffd37a; --cite:#5fd3c4; --danger:#ff6b5a; --edge:#5c3d1a;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100vw;height:100vh;overflow:hidden}
+  body{
+    background:
+      radial-gradient(ellipse 70% 55% at 50% 42%, #231709 0%, var(--bg) 62%),
+      var(--bg);
+    font-family:"Menlo","SF Mono","IBM Plex Mono","Courier New",monospace;
+    color:var(--text); position:relative;
+  }
+  /* scanlines, matching effects.scanlines 0.35 */
+  body::after{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:repeating-linear-gradient(to bottom, rgba(0,0,0,.33) 0 2px, transparent 2px 4px);
+    opacity:.35;
+  }
+  .frame{
+    position:absolute; inset:2.0vw; border:2px solid var(--edge); border-radius:1.1vw;
+    box-shadow:0 0 90px rgba(255,176,0,.16) inset, 0 0 60px rgba(255,176,0,.10);
+  }
+  .wrap{position:absolute; inset:0; display:flex; flex-direction:column;
+        justify-content:center; padding:0 7.5vw; gap:2.0vw}
+  .kicker{font-size:1.95vw; letter-spacing:.42em; color:var(--muted); text-transform:uppercase}
+  h1{
+    font-size:11.2vw; line-height:.92; letter-spacing:.055em; color:var(--text);
+    text-shadow:0 0 28px rgba(255,176,0,.6), 0 0 76px rgba(255,176,0,.3);
+  }
+  .sub{font-size:2.42vw; color:var(--accent); letter-spacing:.012em}
+  .card{
+    margin-top:0.9vw; border:0.16vw solid var(--edge); border-left:0.55vw solid var(--danger);
+    border-radius:9px; background:var(--panel); padding:1.7vw 2.2vw;
+    box-shadow:0 0 42px rgba(255,107,90,.20); max-width:79vw;
+  }
+  .row{display:flex; align-items:center; gap:1.3vw; flex-wrap:nowrap}
+  .tag{
+    font-size:2.03vw; font-weight:700; letter-spacing:.2em; color:var(--danger);
+    white-space:nowrap;
+  }
+  .badge{
+    font-size:1.48vw; letter-spacing:.14em; color:var(--danger);
+    border:2px solid var(--danger); border-radius:5px; padding:0.3vw 0.86vw; white-space:nowrap;
+  }
+  .struck{
+    font-size:2.03vw; color:var(--muted); text-decoration:line-through;
+    text-decoration-thickness:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .reason{margin-top:0.86vw; font-size:1.8vw; color:var(--text)}
+  .cite{color:var(--cite)}
+</style></head>
+<body>
+  <div class="frame"></div>
+  <div class="wrap">
+    <div class="kicker">Kiroween 2026 · Skeleton Crew</div>
+    <h1>THE CRYPT</h1>
+    <div class="sub">It reads your dead code. It cannot lie about it.</div>
+    <div class="card">
+      <div class="row">
+        <span class="tag">BANISHED</span>
+        <span class="badge">FILE NOT FOUND</span>
+        <span class="struck">The rot began in midnight.py.</span>
+      </div>
+      <div class="reason">File not found: <span class="cite">setuptools/midnight.py</span></div>
+    </div>
+  </div>
+</body></html>
