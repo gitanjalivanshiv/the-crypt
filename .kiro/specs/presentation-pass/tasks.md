@@ -9,7 +9,7 @@ never says what it is.
 
 Tasks 4 and 5 depend on task 3. Do not start them before it.
 
-- [ ] 1. Human numbers and labels
+- [x] 1. Human numbers and labels
   - New `skeleton/ui-shell/src/format.ts`: `figure`, `whole`, `severityBand`, `shortSha` per
     design section 2. Export from `src/index.ts`.
   - New `debt-collector/ui/src/labels.ts`: the three analyzer labels. The shell must not learn
@@ -24,7 +24,7 @@ Tasks 4 and 5 depend on task 3. Do not start them before it.
   - Model: Haiku.
   - _Requirements: R1.1 to R1.6, R6.2_
 
-- [ ] 2. Say what each app is, and offer the first question
+- [x] 2. Say what each app is, and offer the first question
   - `medium/ui/vite.config.ts`: read `medium/eval/questions.toml` at build time, inject ids
     `churn-1`, `stale-1`, `todo-1` as `__SUGGESTED_QUESTIONS__`, mirroring `__DEFAULT_REF__`.
     Declare it in `src/globals.d.ts`.
@@ -38,7 +38,7 @@ Tasks 4 and 5 depend on task 3. Do not start them before it.
   - Model: Haiku.
   - _Requirements: R2.1 to R2.4, R6.2_
 
-- [ ] 3. A visual system in the shell
+- [x] 3. A visual system in the shell
   - `skeleton/ui-shell/src/theme/types.ts`: add `panelEdge` to `ThemeColours`. Do **not** add it
     to `REQUIRED_PAIRS`.
   - `medium/ui/src/theme/seance.ts` and `debt-collector/ui/src/theme/ledger.ts`: add `panelEdge`.
@@ -53,7 +53,7 @@ Tasks 4 and 5 depend on task 3. Do not start them before it.
   - Model: Auto.
   - _Requirements: R3.1 to R3.6, R6.2_
 
-- [ ] 4. The Debt Collector plays like a game (needs task 3)
+- [x] 4. The Debt Collector plays like a game (needs task 3)
   - `debt-collector/ui/src/App.tsx` and `boss.css`: `LedgerRow` becomes the card in design
     section 4 — boss badge plus heavier border plus larger card, a share bar, a settle
     transition, a `SETTLED` stamp, and the escalation banner with its four named states.
@@ -66,7 +66,7 @@ Tasks 4 and 5 depend on task 3. Do not start them before it.
   - Model: Auto.
   - _Requirements: R4.1 to R4.6, R6.2_
 
-- [ ] 5. The Medium reads as a séance (needs task 3)
+- [x] 5. The Medium reads as a séance (needs task 3)
   - `skeleton/ui-shell/src/components/ChatPanel.tsx` and its stylesheet: speaker rows, the
     banishment block with its reason-code badge, citation chips. Keep `data-testid="banishment"`
     and every existing testid.

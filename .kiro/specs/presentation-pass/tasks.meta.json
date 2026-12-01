@@ -1,0 +1,65 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Human numbers and labels": [
+      {
+        "executionId": "d4736845-55cd-4609-9c1d-68f19ca88c9d",
+        "chatSessionId": "sess_82a2e17c-9abb-44ee-840d-03df02501064",
+        "timestamp": 1796145572314
+      },
+      {
+        "executionId": "d4736845-55cd-4609-9c1d-68f19ca88c9d",
+        "chatSessionId": "sess_82a2e17c-9abb-44ee-840d-03df02501064",
+        "timestamp": 1796145660725
+      }
+    ],
+    "2. Say what each app is, and offer the first question": [
+      {
+        "executionId": "81123186-3a2c-4dee-bd58-9c21ee6d6ff3",
+        "chatSessionId": "sess_17e9deca-b216-43a2-9e5d-700a127e22c1",
+        "timestamp": 1796145694388
+      },
+      {
+        "executionId": "81123186-3a2c-4dee-bd58-9c21ee6d6ff3",
+        "chatSessionId": "sess_17e9deca-b216-43a2-9e5d-700a127e22c1",
+        "timestamp": 1796145767045
+      }
+    ],
+    "3. A visual system in the shell": [
+      {
+        "executionId": "50ac6dac-17c6-4072-9ae9-efb118e920f4",
+        "chatSessionId": "sess_42043d85-a314-468a-8883-ea6e9b0e794b",
+        "timestamp": 1796145781890
+      },
+      {
+        "executionId": "50ac6dac-17c6-4072-9ae9-efb118e920f4",
+        "chatSessionId": "sess_42043d85-a314-468a-8883-ea6e9b0e794b",
+        "timestamp": 1796145905467
+      }
+    ],
+    "4. The Debt Collector plays like a game (needs task 3)": [
+      {
+        "executionId": "823badd6-7dbf-4b7a-9ab4-fddc4e0beaa9",
+        "chatSessionId": "sess_0a5fb3cf-697b-491d-ab07-fa217cd91572",
+        "timestamp": 1796145920418
+      },
+      {
+        "executionId": "823badd6-7dbf-4b7a-9ab4-fddc4e0beaa9",
+        "chatSessionId": "sess_0a5fb3cf-697b-491d-ab07-fa217cd91572",
+        "timestamp": 1796146026824
+      }
+    ],
+    "5. The Medium reads as a séance (needs task 3)": [
+      {
+        "executionId": "9a2c6eb8-21ce-441a-a716-20f9fdbf945f",
+        "chatSessionId": "sess_748dffa3-2c6a-4d0a-aa90-c146ad366c83",
+        "timestamp": 1796146080972
+      },
+      {
+        "executionId": "9a2c6eb8-21ce-441a-a716-20f9fdbf945f",
+        "chatSessionId": "sess_748dffa3-2c6a-4d0a-aa90-c146ad366c83",
+        "timestamp": 1796146200337
+      }
+    ]
+  }
+}

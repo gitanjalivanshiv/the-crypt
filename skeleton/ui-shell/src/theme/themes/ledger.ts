@@ -11,6 +11,7 @@ export const ledger: Theme = {
     accent: "#7a3b00",
     cite: "#0b4f8a",
     danger: "#a11a1a",
+    panelEdge: "#b8a98a",
   },
   font: {
     family: 'Georgia, "Times New Roman", serif',

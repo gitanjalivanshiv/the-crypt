@@ -90,3 +90,13 @@ describe("FileTree", () => {
     expect((await axe(container)).violations).toEqual([]);
   });
 });
+
+describe("FileTree possession marker (R5)", () => {
+  it("marks the possessed file with a marker glyph, not colour alone", () => {
+    render(<FileTree files={FILES} cited={["src/a.ts"]} />);
+    const el = item("src/a.ts")!;
+    expect(el.getAttribute("data-possessed")).toBe("true");
+    expect(el.querySelector("span[aria-hidden]")?.textContent).toBe("▸");
+    expect(item("src")?.getAttribute("data-possessed")).toBeNull();
+  });
+});

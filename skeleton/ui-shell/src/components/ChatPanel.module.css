@@ -1,9 +1,60 @@
-.panel { display: flex; flex-direction: column; gap: 0.5rem; }
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--crypt-space-2);
+  font-size: var(--crypt-text-base);
+}
 .claim { margin: 0; }
-.guess { font-style: italic; border: 1px dashed currentColor; padding: 0 0.25rem; }
+.guess {
+  font-style: italic;
+  border: var(--crypt-hairline) dashed currentColor;
+  border-radius: var(--crypt-radius);
+  padding: 0 var(--crypt-space-1);
+}
 .cite { font-style: normal; opacity: 0.8; }
-.banishment { border-left: 3px solid currentColor; padding-left: 0.5rem; }
+.cite:hover { opacity: 1; }
+.cite:focus-visible {
+  outline: var(--crypt-outline-width) solid var(--crypt-colour-accent);
+  outline-offset: var(--crypt-space-1);
+}
+.banishment {
+  border: var(--crypt-border);
+  border-left: var(--crypt-space-1) solid currentColor;
+  border-radius: var(--crypt-radius);
+  padding: var(--crypt-space-2) var(--crypt-space-3);
+  box-shadow: var(--crypt-elevation);
+  font-size: var(--crypt-text-lg);
+}
 .banished { font-weight: bold; letter-spacing: 0.05em; }
-.reason { margin: 0.25rem 0 0; }
+.reason { margin: var(--crypt-space-1) 0 0; }
 .decline { margin: 0; font-weight: bold; }
-.meta { font-size: 0.85em; opacity: 0.8; }
+.meta { font-size: var(--crypt-text-sm); opacity: 0.8; }
+.question {
+  margin: 0;
+  align-self: flex-end;
+  max-width: 80%;
+  text-align: right;
+  color: var(--crypt-colour-text-muted);
+}
+.speaker { font-weight: bold; }
+.answer { align-self: stretch; }
+.cite {
+  display: inline-block;
+  font-family: ui-monospace, monospace;
+  font-size: var(--crypt-text-sm);
+  border: var(--crypt-border);
+  border-radius: var(--crypt-radius);
+  padding: 0 var(--crypt-space-1);
+  margin-right: var(--crypt-space-1);
+}
+.badge {
+  display: inline-block;
+  font-family: ui-monospace, monospace;
+  font-size: var(--crypt-text-sm);
+  font-weight: bold;
+  letter-spacing: 0.05em;
+  border: var(--crypt-hairline) solid currentColor;
+  border-radius: var(--crypt-radius);
+  padding: 0 var(--crypt-space-2);
+}
+.struck { text-decoration: line-through; }

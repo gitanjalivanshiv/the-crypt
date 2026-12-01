@@ -66,3 +66,37 @@ describe("ChatPanel", () => {
     expect(screen.getByText(/Licence: MIT/)).toBeTruthy();
   });
 });
+
+describe("ChatPanel séance presentation (R5)", () => {
+  it("renders the banishment reason code as a badge", () => {
+    render(
+      <ChatPanel
+        result={{
+          ...base,
+          banishments: [
+            {
+              claim_text: "Invented claim",
+              reason: "file_not_found",
+              message: "No such file",
+              attempt: 1,
+              snapshot_id: "snap-123",
+            },
+          ],
+        }}
+      />,
+    );
+    const badge = within(screen.getByTestId("banishment")).getByText("FILE NOT FOUND");
+    expect(badge.getAttribute("data-reason")).toBe("file_not_found");
+  });
+
+  it("renders a citation as a chip", () => {
+    const { container } = render(<ChatPanel result={base} />);
+    const chip = container.querySelector('[data-chip="citation"]');
+    expect(chip?.textContent).toBe("[a.ts:1-3]");
+  });
+
+  it("renders the question as its own speaker row", () => {
+    render(<ChatPanel result={base} question="Why?" />);
+    expect(document.querySelector('[data-speaker="question"]')?.textContent).toContain("Why?");
+  });
+});

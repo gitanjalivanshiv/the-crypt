@@ -18,8 +18,28 @@ const patient = JSON.parse(
 ) as { primary: { commit: string } };
 const DEFAULT_REF = process.env.VITE_DEFAULT_REF ?? patient.primary.commit;
 
+/**
+ * The empty state offers real questions from the eval set, not invented copy. Read at build
+ * time from medium/eval/questions.toml so that file stays the single source of truth.
+ */
+const SUGGESTED_IDS = ["churn-1", "stale-1", "todo-1"];
+const questionsToml = readFileSync(
+  new URL("../eval/questions.toml", import.meta.url),
+  "utf8",
+);
+const SUGGESTED_QUESTIONS = SUGGESTED_IDS.map((id) => {
+  const m = new RegExp(`id\\s*=\\s*"${id}"[^\\[]*?\\ntext\\s*=\\s*"((?:[^"\\\\]|\\\\.)*)"`).exec(
+    questionsToml,
+  );
+  if (!m) throw new Error(`questions.toml has no question with id ${id}`);
+  return { id, text: JSON.parse(`"${m[1]}"`) as string };
+});
+
 export default defineConfig({
-  define: { __DEFAULT_REF__: JSON.stringify(DEFAULT_REF) },
+  define: {
+    __DEFAULT_REF__: JSON.stringify(DEFAULT_REF),
+    __SUGGESTED_QUESTIONS__: JSON.stringify(SUGGESTED_QUESTIONS),
+  },
   plugins: [react()],
   server: {
     proxy: {

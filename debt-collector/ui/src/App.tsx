@@ -1,9 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChatPanel, CrtFrame, Meter, SoundProvider, ThemeProvider, useSound } from "@kiroween/ui-shell";
+import {
+  ChatPanel,
+  CrtFrame,
+  Meter,
+  SoundProvider,
+  ThemeProvider,
+  figure,
+  severityBand,
+  shortSha,
+  useSound,
+} from "@kiroween/ui-shell";
 import { getLedger, getSnapshot, postNotice } from "./api";
-import type { Ledger, LedgerLine } from "./api";
+import type { Ledger, LedgerLine, Level } from "./api";
 import { PlanPanel } from "./PlanPanel";
-import { formatNumber, initialState, meterValue, outstanding, reducer, submitNotice } from "./state";
+import { analyzerLabel, metricLabel } from "./labels";
+import { initialState, meterValue, outstanding, reducer, submitNotice } from "./state";
 import type { CollectorAction, CollectorState } from "./state";
 import { ledger as ledgerTheme } from "./theme/ledger";
 import { useDrain } from "./useDrain";
@@ -37,21 +48,48 @@ function range(l: LedgerLine): string {
   return `${l.file}:${l.line_start}-${l.line_end}`;
 }
 
-function LedgerRow({ line, settled, onSettle }: { line: LedgerLine; settled: boolean; onSettle: () => void }) {
+function LedgerRow({
+  line,
+  settled,
+  total,
+  onSettle,
+}: {
+  line: LedgerLine;
+  settled: boolean;
+  total: number;
+  onSettle: () => void;
+}) {
+  // Share of the outstanding principal; a settled debt drains to nothing.
+  const share = total > 0 ? line.principal / total : 0;
+  const width = settled ? 0 : share * 100;
   return (
-    <li data-boss={line.boss ? "true" : undefined} data-settled={settled ? "true" : undefined}>
-      {line.boss && <span className="boss-label">Largest debt</span>}
+    <li
+      className="debt-card"
+      data-boss={line.boss ? "true" : undefined}
+      data-settled={settled ? "true" : undefined}
+    >
+      <div className="debt-head">
+        {line.boss && <span className="boss-label">Largest debt</span>}
+        {settled && <span className="settled-stamp">SETTLED</span>}
+      </div>
       <p>
-        <strong>#{line.rank}</strong> <code>{range(line)}</code> <small>({line.finding_id})</small>
+        <strong>#{line.rank}</strong> <code>{range(line)}</code> <small>{analyzerLabel(line.analyzer)}</small>
       </p>
       <p>
-        Severity {formatNumber(line.severity)}. Principal {formatNumber(line.principal)} {PRINCIPAL_UNIT}.
-        Interest {formatNumber(line.interest)} {INTEREST_UNIT}.
+        Severity: {severityBand(line.severity)}. Principal {figure(line.principal)} {PRINCIPAL_UNIT}.
+        Interest {figure(line.interest)} {INTEREST_UNIT}.
       </p>
+      <div
+        className="share-bar"
+        role="img"
+        aria-label={`${figure(share * 100)}% of the outstanding principal`}
+      >
+        <div className="share-fill" data-testid="share-fill" style={{ width: `${width}%` }} />
+      </div>
       <ul aria-label={`Metrics for ${range(line)}`}>
         {Object.entries(line.metrics).map(([key, value]) => (
           <li key={key}>
-            {key}: {formatNumber(value)} {METRIC_UNITS[key] ?? "unspecified"}
+            {metricLabel(key)}: {figure(value)} {METRIC_UNITS[key] ?? "unspecified"}
           </li>
         ))}
       </ul>
@@ -62,17 +100,27 @@ function LedgerRow({ line, settled, onSettle }: { line: LedgerLine; settled: boo
   );
 }
 
+function EscalationBanner({ level }: { level: Level }) {
+  return (
+    <div className="escalation-banner" data-testid="escalation" data-level={level}>
+      <span className="escalation-title">Escalation level: </span>
+      <strong className="escalation-name">{level}</strong>
+    </div>
+  );
+}
+
 // Mounted only once the ledger exists, so the first render starts on the target.
 function DrainReadout({ target }: { target: number }) {
-  return <span data-testid="readout">{formatNumber(useDrain(target))}</span>;
+  return <span data-testid="readout">{figure(useDrain(target))}</span>;
 }
 
 function CoverageNote({ ledger }: { ledger: Ledger }) {
   if (!ledger.truncated) return null;
+  const shown = ledger.coverage.reduce((a, c) => a + c.returned, 0);
+  const found = ledger.coverage.reduce((a, c) => a + c.matching, 0);
   return (
     <p data-testid="coverage-note">
-      Coverage note: this ledger is partial.{" "}
-      {ledger.coverage.map((c) => `${c.analyzer}: ${c.returned} of ${c.matching} findings listed`).join("; ")}.
+      Showing the {shown} worst debts of {found} found.
     </p>
   );
 }
@@ -136,22 +184,28 @@ function Screen({ snapshotRef }: { snapshotRef?: string }) {
   return (
           <main>
             <h1>The Debt Collector</h1>
+            <p className="tagline">
+              Your technical debt, itemised, with interest. The worst of it fights back.
+            </p>
+            {ledger && (
+              <p>
+                Snapshot <code title={ledger.snapshot_id}>{shortSha(ledger.snapshot_id)}</code>
+              </p>
+            )}
             <div role="alert" aria-live="assertive" data-testid="error-region">
               {errorText}
             </div>
             {ledger ? (
               <>
+                <EscalationBanner level={ledger.escalation} />
                 <Meter
                   label="Outstanding interest"
                   value={meterValue(ledger, state.settled)}
                 />
                 <p>
                   Outstanding: <DrainReadout target={outstanding(ledger, state.settled)} /> of{" "}
-                  {formatNumber(ledger.totals.interest)} {INTEREST_UNIT}. Total principal{" "}
-                  {formatNumber(ledger.totals.principal)} {PRINCIPAL_UNIT}.
-                </p>
-                <p data-testid="escalation" data-level={ledger.escalation}>
-                  Escalation level: {ledger.escalation}
+                  {figure(ledger.totals.interest)} {INTEREST_UNIT}. Total principal{" "}
+                  {figure(ledger.totals.principal)} {PRINCIPAL_UNIT}.
                 </p>
                 <CoverageNote ledger={ledger} />
                 <button type="button" onClick={serve} disabled={state.pending} aria-busy={state.pending}>
@@ -168,6 +222,7 @@ function Screen({ snapshotRef }: { snapshotRef?: string }) {
                       key={line.finding_id}
                       line={line}
                       settled={state.settled.has(line.finding_id)}
+                      total={ledger.totals.principal}
                       onSettle={() => {
                         dispatch({ type: "settle", id: line.finding_id });
                         play("settle");

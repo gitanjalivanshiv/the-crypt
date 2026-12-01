@@ -105,13 +105,27 @@ describe("App", () => {
     const first = rows[0]!;
     expect(first).toHaveAttribute("data-boss", "true");
     expect(rows[1]).not.toHaveAttribute("data-boss");
-    for (const text of ["#1", "src/big.py:10-59", "f-aaa", "Severity 0.8", "Principal 50 lines", "Interest 32 lines per year", "commit_count: 120 commits"]) {
+    for (const text of ["#1", "src/big.py:10-59", "Changed constantly", "Severity: severe", "Principal 50 lines", "Interest 32 lines per year", "Commits: 120 commits"]) {
       expect(first).toHaveTextContent(text);
     }
-    expect(rows[1]).toHaveTextContent("days_since_modified: 847 days");
+    expect(rows[1]).toHaveTextContent("Days since modified: 847 days");
     expect(rows[1]).toHaveTextContent("Interest 2.5 lines per year");
     expect(screen.getByTestId("escalation")).toHaveTextContent("reminder");
     expect(screen.queryByTestId("coverage-note")).toBeNull();
+  });
+
+  it("renders no figure with two or more decimals and shows a short snapshot id", async () => {
+    const long: Ledger = {
+      ...LEDGER,
+      snapshot_id: "049ae8e3f1c2d3e4",
+      lines: LEDGER.lines.map((l) => ({ ...l, principal: 450.378919, interest: 32.123456, severity: 0.766365 })),
+      totals: { principal: 900.757838, interest: 64.246912, severity: 1.5 },
+    };
+    stub({ ledger: () => json(long) });
+    const { container } = render(<App snapshotRef="snap-1" />);
+    await screen.findByRole("list", { name: "Ledger" });
+    expect(container.textContent ?? "").not.toMatch(/\d+\.\d{2,}/);
+    expect(screen.getByText("049ae8e")).toHaveAttribute("title", "049ae8e3f1c2d3e4");
   });
 
   it("settling lowers the meter and sends no request", async () => {
@@ -211,7 +225,7 @@ describe("App", () => {
     stub({ ledger: () => json({ ...LEDGER, truncated: true, coverage: [{ analyzer: "churn", returned: 100, matching: 250 }] }) });
     render(<App snapshotRef="snap-1" />);
     const note = await screen.findByTestId("coverage-note");
-    expect(note).toHaveTextContent("churn: 100 of 250");
+    expect(note).toHaveTextContent("Showing the 100 worst debts of 250 found.");
   });
 
   it("has no axe violations", async () => {

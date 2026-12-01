@@ -7,6 +7,9 @@ export type { ChatPanelProps } from "./components/ChatPanel";
 export { Meter } from "./components/Meter";
 export type { MeterProps } from "./components/Meter";
 
+export { figure, whole, severityBand, shortSha } from "./format";
+export type { SeverityBand } from "./format";
+
 export { useReducedMotion } from "./hooks/useReducedMotion";
 export { SoundProvider } from "./sound/SoundProvider";
 export type { SoundProviderProps } from "./sound/SoundProvider";

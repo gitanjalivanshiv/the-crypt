@@ -1,17 +1,17 @@
 .frame {
   position: relative;
   box-sizing: border-box;
-  padding: 1rem;
+  padding: var(--crypt-space-4);
   overflow: hidden;
   color: var(--crypt-colour-text);
   background: var(--crypt-colour-bg);
   font-family: var(--crypt-font-family);
   font-size: var(--crypt-font-size-base);
-  border: 0.75rem solid var(--crypt-colour-panel);
-  border-radius: 1.25rem;
+  border: var(--crypt-space-3) solid var(--crypt-colour-panel);
+  border-radius: var(--crypt-space-5);
   box-shadow:
-    inset 0 0 2rem rgb(0 0 0 / 0.6),
-    0 0 calc(1.5rem * var(--crypt-effect-glow, 0)) var(--crypt-colour-accent);
+    inset 0 0 var(--crypt-space-6) rgb(0 0 0 / 0.6),
+    0 0 calc(var(--crypt-space-5) * var(--crypt-effect-glow, 0)) var(--crypt-colour-accent);
 }
 
 /* Scanline overlay: decorative, never intercepts input, not in the a11y tree. */
@@ -24,11 +24,11 @@
   background: repeating-linear-gradient(
     to bottom,
     rgb(0 0 0 / 0.35) 0,
-    rgb(0 0 0 / 0.35) 1px,
-    transparent 1px,
-    transparent 3px
+    rgb(0 0 0 / 0.35) var(--crypt-hairline),
+    transparent var(--crypt-hairline),
+    transparent calc(var(--crypt-hairline) * 3)
   );
-  background-size: 100% 3px;
+  background-size: 100% calc(var(--crypt-hairline) * 3);
 }
 
 .scanlinesMoving::after {
@@ -44,7 +44,7 @@
     background-position: 0 0;
   }
   to {
-    background-position: 0 3px;
+    background-position: 0 calc(var(--crypt-hairline) * 3);
   }
 }
 

@@ -11,6 +11,7 @@ export const seance: Theme = {
     accent: "#ffd37a",
     cite: "#5fd3c4",
     danger: "#ff6b5a",
+    panelEdge: "#5c3d1a",
   },
   font: {
     family: '"VT323", "IBM Plex Mono", "Courier New", monospace',

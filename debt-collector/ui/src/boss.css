@@ -1,20 +1,53 @@
-/* Boss fights: the largest debts. The hook is the data-boss attribute; this file is only paint.
-   Colours come from the theme's --crypt-* custom properties (themeToCssVars). */
-li[data-boss="true"] {
-  border-left: 0.5rem solid var(--crypt-colour-danger);
-  border-top: 3px double var(--crypt-colour-danger);
-  padding-left: 0.5rem;
+/* Ledger cards, boss fights and the escalation banner. Hooks are data attributes; this file
+   is only paint. Everything reads the shell tokens (--crypt-*); no hard-coded lengths except
+   the durations defined once below. */
+:root {
+  --settle-duration: 400ms;
+  --pulse-duration: 2000ms;
+  --heavy: calc(var(--crypt-hairline) * 4);
 }
 
-li[data-boss="true"] > .boss-label {
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --settle-duration: 0ms;
+    --pulse-duration: 0ms;
+  }
+
+  .boss-label {
+    animation: none;
+  }
+}
+
+.debt-card {
+  list-style: none;
+  margin-block: var(--crypt-space-3);
+  padding: var(--crypt-space-3) var(--crypt-space-4);
+  background: var(--crypt-colour-panel);
+  border: var(--crypt-border);
+  border-radius: var(--crypt-radius);
+  box-shadow: var(--crypt-elevation);
+}
+
+/* Boss: badge + heavier double border + larger card (three signals, none of them colour only). */
+.debt-card[data-boss="true"] {
+  padding: var(--crypt-space-5);
+  border: var(--heavy) double var(--crypt-colour-danger);
+  font-size: var(--crypt-text-lg);
+}
+
+.boss-label {
   display: inline-block;
   color: var(--crypt-colour-danger);
   font-weight: bold;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  border: 2px solid var(--crypt-colour-danger);
-  padding: 0 0.4em;
-  animation: boss-pulse 2s ease-in-out infinite;
+  border: var(--crypt-outline-width) solid var(--crypt-colour-danger);
+  padding: 0 var(--crypt-space-2);
+  animation: boss-pulse var(--pulse-duration) ease-in-out infinite;
+}
+
+.boss-label::before {
+  content: "\26A0 ";
 }
 
 @keyframes boss-pulse {
@@ -23,8 +56,94 @@ li[data-boss="true"] > .boss-label {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  li[data-boss="true"] > .boss-label {
-    animation: none;
-  }
+.debt-head {
+  display: flex;
+  gap: var(--crypt-space-3);
+  align-items: center;
+}
+
+/* Share bar: the track is the whole outstanding principal, the fill is this debt's share. */
+.share-bar {
+  height: var(--crypt-space-3);
+  background: var(--crypt-colour-bg);
+  border: var(--crypt-border);
+  border-radius: var(--crypt-radius);
+  overflow: hidden;
+}
+
+.share-fill {
+  height: 100%;
+  background: var(--crypt-colour-accent);
+  transition: width var(--settle-duration) ease-out;
+}
+
+.debt-card[data-boss="true"] .share-fill {
+  background: var(--crypt-colour-danger);
+}
+
+.debt-card[data-settled="true"] {
+  border-style: dashed;
+  opacity: 0.85;
+}
+
+.settled-stamp {
+  display: inline-block;
+  transform: rotate(-4deg);
+  font-weight: bold;
+  letter-spacing: 0.15em;
+  color: var(--crypt-colour-text);
+  border: var(--heavy) solid var(--crypt-colour-text);
+  border-radius: var(--crypt-radius);
+  padding: 0 var(--crypt-space-2);
+}
+
+/* Escalation: four named states, each with its own border weight, style and glyph, so the
+   level reads without colour. */
+.escalation-banner {
+  margin-block: var(--crypt-space-3);
+  padding: var(--crypt-space-3) var(--crypt-space-4);
+  background: var(--crypt-colour-panel);
+  color: var(--crypt-colour-text);
+  border: var(--crypt-border);
+  border-radius: var(--crypt-radius);
+}
+
+.escalation-name {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.escalation-banner[data-level="courtesy"] {
+  border-left: var(--heavy) solid var(--crypt-colour-panel-edge);
+}
+
+.escalation-banner[data-level="reminder"] {
+  border-left: var(--heavy) solid var(--crypt-colour-accent);
+}
+
+.escalation-banner[data-level="reminder"] .escalation-name::before {
+  content: "\2709  ";
+}
+
+.escalation-banner[data-level="demand"] {
+  border: var(--heavy) solid var(--crypt-colour-accent);
+  font-size: var(--crypt-text-lg);
+}
+
+.escalation-banner[data-level="demand"] .escalation-name::before {
+  content: "\2757  ";
+}
+
+.escalation-banner[data-level="final"] {
+  border: var(--heavy) double var(--crypt-colour-danger);
+  font-size: var(--crypt-text-xl);
+  box-shadow: var(--crypt-elevation);
+}
+
+.escalation-banner[data-level="final"] .escalation-name {
+  color: var(--crypt-colour-danger);
+}
+
+.escalation-banner[data-level="final"] .escalation-name::before {
+  content: "\26A0  ";
 }

@@ -10,6 +10,8 @@ export interface ThemeColours {
   accent: string;
   cite: string;
   danger: string;
+  /** Border colour only; never a text pair, so not in REQUIRED_PAIRS. */
+  panelEdge: string;
 }
 
 export interface Theme {

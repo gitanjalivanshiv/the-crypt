@@ -11,6 +11,7 @@ export const phosphor: Theme = {
     accent: "#b6ff6e",
     cite: "#6ee7ff",
     danger: "#ff7a7a",
+    panelEdge: "#2f6b3a",
   },
   font: {
     family: '"IBM Plex Mono", "Courier New", monospace',

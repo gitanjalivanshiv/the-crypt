@@ -4,6 +4,7 @@ import {
   FileTree,
   SoundProvider,
   ThemeProvider,
+  shortSha,
 } from "@kiroween/ui-shell";
 import { useEffect, useMemo, useReducer, useState, type FormEvent, type KeyboardEvent } from "react";
 import { ask, getFindings, getSnapshot } from "./api";
@@ -106,14 +107,27 @@ export function App({ snapshotRef }: AppProps) {
             </nav>
             <section aria-label="Interview" style={{ flex: 1 }}>
               <h1>The Medium</h1>
+              <p className="tagline">
+                Interview a codebase nobody understands any more. Every answer is checked against
+                the code before it reaches you.
+              </p>
+              <p>
+                Snapshot <code title={ref}>{shortSha(ref)}</code>
+              </p>
               {state.turns.map((turn, i) => (
                 <div key={i}>
-                  <p>
-                    <strong>You:</strong> {turn.question}
-                  </p>
-                  <ChatPanel result={turn.result} licence={state.licence} />
+                  <ChatPanel result={turn.result} licence={state.licence} question={turn.question} />
                 </div>
               ))}
+              {state.turns.length === 0 && (
+                <div role="group" aria-label="Suggested questions" data-testid="suggestions">
+                  {__SUGGESTED_QUESTIONS__.map((q) => (
+                    <button key={q.id} type="button" onClick={() => setQuestion(q.text)}>
+                      {q.text}
+                    </button>
+                  ))}
+                </div>
+              )}
               <form onSubmit={onSubmit}>
                 <label htmlFor="question">Ask the spirit</label>{" "}
                 <input

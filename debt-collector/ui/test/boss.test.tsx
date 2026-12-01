@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 import { readFileSync } from "node:fs";
@@ -92,5 +92,74 @@ describe("boss rows", () => {
     await screen.findByRole("list", { name: "Ledger" });
     const results = await axe(container);
     expect(results.violations).toEqual([]);
+  });
+});
+
+describe("ledger cards", () => {
+  const settleButtons = () => screen.getAllByRole("button", { name: /^Mark settled/ });
+
+  it("distinguishes boss from ordinary cards without colour", async () => {
+    stub();
+    render(<App snapshotRef="snap-1" />);
+    await screen.findByRole("list", { name: "Ledger" });
+    const [boss, , plain] = rows();
+    expect(boss).toHaveAttribute("data-boss", "true");
+    expect(boss).toHaveTextContent("Largest debt");
+    expect(plain).not.toHaveAttribute("data-boss");
+    const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "src", "boss.css"), "utf8");
+    // Heavier border style and larger type on boss cards, independent of colour.
+    expect(css).toMatch(/\.debt-card\[data-boss="true"\][^}]*double/);
+    expect(css).toMatch(/\.debt-card\[data-boss="true"\][^}]*font-size/);
+  });
+
+  it("sizes each bar as its share of total principal", async () => {
+    stub();
+    render(<App snapshotRef="snap-1" />);
+    await screen.findByRole("list", { name: "Ledger" });
+    for (const fill of screen.getAllByTestId("share-fill")) {
+      expect(parseFloat((fill as HTMLElement).style.width)).toBeCloseTo((10 / 30) * 100, 5);
+    }
+  });
+
+  it("settling empties the bar and stamps the card", async () => {
+    stub();
+    render(<App snapshotRef="snap-1" />);
+    await screen.findByRole("list", { name: "Ledger" });
+    fireEvent.click(settleButtons()[0]!);
+    const [first, second] = rows();
+    expect(first).toHaveAttribute("data-settled", "true");
+    expect(first).toHaveTextContent("SETTLED");
+    expect((first!.querySelector('[data-testid="share-fill"]') as HTMLElement).style.width).toBe("0%");
+    expect(second).not.toHaveAttribute("data-settled");
+    expect(second).not.toHaveTextContent("SETTLED");
+  });
+
+  it("zeroes animation durations under reduced motion", () => {
+    const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "src", "boss.css"), "utf8");
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*\{\s*:root\s*\{[^}]*--settle-duration: 0ms/);
+  });
+});
+
+describe("escalation banner", () => {
+  it.each(["courtesy", "reminder", "demand", "final"] as const)("renders %s by name", async (level) => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) =>
+        new Response(
+          JSON.stringify(
+            String(url).endsWith("/ledger")
+              ? { ...LEDGER, escalation: level }
+              : { meta: { snapshot_id: "snap-1", licence: "MIT" } },
+          ),
+          { status: 200, headers: { "content-type": "application/json" } },
+        ),
+      ),
+    );
+    const { container } = render(<App snapshotRef="snap-1" />);
+    await screen.findByRole("list", { name: "Ledger" });
+    const banner = screen.getByTestId("escalation");
+    expect(banner).toHaveAttribute("data-level", level);
+    expect(banner).toHaveTextContent(level);
+    expect((await axe(container)).violations).toEqual([]);
   });
 });

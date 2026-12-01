@@ -11,6 +11,7 @@ export const themeC: Theme = {
     accent: "#ffb000",
     cite: "#7fd4ff",
     danger: "#ff8a80",
+    panelEdge: "#4a5a7a",
   },
   font: { family: '"Courier New", monospace', sizeBase: "16px" },
   effects: { glow: 0.4, scanlines: 0.2, flicker: 0.1 },

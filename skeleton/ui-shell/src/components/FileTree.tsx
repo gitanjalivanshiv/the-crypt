@@ -145,7 +145,13 @@ export function FileTree({ files, cited, active, onSelect }: FileTreeProps) {
     nodes.map((node) => {
       const expanded = node.isDir ? isExpanded(node.path) : undefined;
       const isCited = citedSet.has(node.path);
-      const classes = [styles.row, isCited && styles.cited, node.path === active && styles.active]
+      const possessed = !node.isDir && isCited;
+      const classes = [
+        styles.row,
+        isCited && styles.cited,
+        possessed && styles.possessed,
+        node.path === active && styles.active,
+      ]
         .filter(Boolean)
         .join(" ");
       return (
@@ -158,6 +164,7 @@ export function FileTree({ files, cited, active, onSelect }: FileTreeProps) {
           tabIndex={node.path === tabStop ? 0 : -1}
           data-path={node.path}
           data-cited={isCited ? "true" : undefined}
+          data-possessed={possessed ? "true" : undefined}
           className={styles.item}
           ref={(el) => {
             if (el) items.current.set(node.path, el);
@@ -177,7 +184,7 @@ export function FileTree({ files, cited, active, onSelect }: FileTreeProps) {
             }}
           >
             <span aria-hidden="true" className={styles.marker}>
-              {node.isDir ? (expanded ? "▾" : "▸") : " "}
+              {node.isDir ? (expanded ? "▾" : "▸") : possessed ? "▸" : " "}
             </span>
             <span>{node.name}</span>
             {isCited && <span className={styles.srOnly}> (cited)</span>}
